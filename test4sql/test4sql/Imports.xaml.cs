@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
-using PCLStorage;  
 
 using Xamarin.Forms;
 using Xamarin.Forms.Xaml;
@@ -12,16 +9,11 @@ using SharpCifs.Smb;  // http://sharpcifsstd.dobes.jp/
 using System.IO;
 using Plugin.Toast;
 using System.Threading;
-using Xamarin.Forms.PlatformConfiguration;
 using Microsoft.Data.SqlClient;
 using System.Data;
-using System.Windows.Input;
 using Xamarin.Essentials;
 using Mono.Data.Sqlite;
-using System.Linq.Expressions;
-using oncar;
-using static Android.Provider.Telephony.Mms;
-using Microsoft.Data.SqlClient;
+using test4sql.Services;
 
 namespace test4sql
 {
@@ -32,6 +24,25 @@ namespace test4sql
         public SqlConnection con;
         
 
+        private readonly ApiService _apiService = new ApiService();
+
+        private async void CallApiLogin(object sender, EventArgs e)
+        {
+            try
+            {
+                var result = await _apiService.LoginToSubscriptionAsync(
+                    "glagakis@gmail.com",
+                    "Lagakis123!@#$",
+                    "32657FD7929B483AABBD1C633401E945");
+
+                await DisplayAlert("API Response", result, "OK");
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("API Error", ex.Message, "OK");
+            }
+        }
+
         public IList<Monkey> Monkeys { get; private set; }
         public Page2()
         {
@@ -40,14 +51,7 @@ namespace test4sql
             
         }
 
-
-
-
-
-
-
-
-
+       
         async void MIDAPOG(object sender, EventArgs e)
         {
 
@@ -113,6 +117,8 @@ namespace test4sql
 
 
              MainPage.ExecuteSqlite(c);
+
+
 
 
 
@@ -210,16 +216,7 @@ namespace test4sql
 
 
 
-
-
-
-
-
-
-
-
-
-            await DisplayAlert("ΠΕΛΑΤΕΣ ΟΚ", "ΠΕΛΑΤΕΣ ΔΗΜΙΟΥΡΓΗΘΗΚΑΝ", "OK");
+            await DisplayAlert("ΠΕΛΑΤΕΣ ΟΚ", "ΠΕΛΑΤΕΣ ΔΗΜΙΟΥΡΓΗTHIKAN", "OK");
 
             c = "CREATE TABLE IF NOT EXISTS EGGTIM (" +
                     "[ATIM] [varchar](55)," +
@@ -244,6 +241,7 @@ namespace test4sql
 
 
 
+
             c = "CREATE TABLE IF NOT EXISTS EGG (" +
                    "[ATIM] [varchar](55)," +
                    "[HME] [datetime] ," +                 
@@ -260,8 +258,6 @@ namespace test4sql
 
 
             MainPage.ExecuteSqlite(c);
-
-
 
 
 
@@ -790,7 +786,7 @@ namespace test4sql
         {
            
 
-            string path = "/storage/emulated/0/lagakis2";  // Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments  );  // "/data/lagakis2";  // 
+            string path = "/storage/emulated/0/lagakis2";  // Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments  );  // "/data/lagakis2"; 
 
 
             string filename = Path.Combine(path, "lagakis.txt");
@@ -830,7 +826,6 @@ namespace test4sql
                await DisplayAlert("ΔΕΝ υπαρχει ΤΟ ΑΡΧΕΙΟ EID.txt", "....", "OK");
             }
               */
-
 
 
         }
@@ -876,7 +871,7 @@ namespace test4sql
                int n22 = MainPage.ExecuteSqlite("delete from EID;");
                 Thread.Sleep(1500);
                 // Κωδικός0;       Περιγραφή1;                        ΕΝΑΛ.ΚΩΔΙΚΟΣ2; Χονδρικής3; Υπολ.1-4; Δεσμευμένα5; Αναμενόμενα6; Barcode 7   
-                //  12 - 01 - 30; ΛΑΜΠΑΔΑ ΚΕΡΙΝΗ KOKKINΗ ΚΑΛΛΑΣ/ ΤΡΙΑΝ; 12 - 01 - 30; 2,7000; ; 3; ; 5200001201306
+                //  12 - 01 - 30; ΛΑΜΠΑΔΑ ΚΕΡΙΝΗ ΚΟΚΚΙΝΗ ΚΑΛΛΑΣ/ ΤΡΙΑΝ; 12 - 01 - 30; 2,7000; ; 3; ; 5200001201306
                 //  12 - 01 - 31; ΛΑΜΠΑΔΑ ΚΕΡΙΝΗ ΚΙΤΡΙΝΗ ΚΑΛΛΑΣ/ ΤΡΙΑΝ; 12 - 01 - 31; 2,7000; ; 3; ; 5200001201313
 
                 /*   string c = "CREATE TABLE IF NOT EXISTS EID( ID  INTEGER PRIMARY KEY,KOD [nvarchar](25)," +
@@ -1290,6 +1285,8 @@ namespace test4sql
         {
             DOSQLQUERY(1);
         }
+
+       
     }
 }
 

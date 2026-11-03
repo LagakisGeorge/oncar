@@ -136,6 +136,11 @@
                 </ListView.ItemTemplate>
             </ListView>
 
+            <Button x:Name="CALLAPI"
+        Text="CALL API LOGIN"
+        Clicked="CallApiLogin"
+        BackgroundColor="Green" />
+            
             <Button x:Name="PRINTINVOICEPDF"
         Text="PRINT INVOICE PDF"
       
