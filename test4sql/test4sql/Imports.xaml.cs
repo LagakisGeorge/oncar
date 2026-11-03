@@ -13,7 +13,7 @@ using System.IO;
 using Plugin.Toast;
 using System.Threading;
 using Xamarin.Forms.PlatformConfiguration;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Windows.Input;
 using Xamarin.Essentials;
@@ -21,6 +21,7 @@ using Mono.Data.Sqlite;
 using System.Linq.Expressions;
 using oncar;
 using static Android.Provider.Telephony.Mms;
+using Microsoft.Data.SqlClient;
 
 namespace test4sql
 {

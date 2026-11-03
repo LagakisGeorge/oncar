@@ -136,6 +136,10 @@
                 </ListView.ItemTemplate>
             </ListView>
 
+            <Button x:Name="PRINTINVOICEPDF"
+        Text="PRINT INVOICE PDF"
+      
+        BackgroundColor="Green" />
 
 
         </StackLayout>

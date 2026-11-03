@@ -11,7 +11,7 @@ using Xamarin.Forms.Xaml;
 using System.IO;
 using Plugin.Toast;
 using SharpCifs.Smb;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using test4sql;
 
 namespace oncar

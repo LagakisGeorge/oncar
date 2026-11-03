@@ -11,7 +11,7 @@ using Xamarin.Forms.Xaml;
 using ZXing.Net.Mobile.Forms;
 using SharpCifs.Smb;  // http://sharpcifsstd.dobes.jp/
 using Plugin.SimpleAudioPlayer;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using ZXing;
 
 

@@ -23,6 +23,8 @@
   <ItemGroup>
     <Compile Remove="Page1.xaml.cs" />
     <Compile Remove="printingBT.xaml.cs" />
+    <Compile Remove="Services\InvoicePdfService.cs" />
+    <Compile Remove="Services\PdfService.cs" />
     <Compile Remove="ViewModels\PrintPageViewModel.cs" />
   </ItemGroup>
 
@@ -40,12 +42,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="itext7" Version="7.2.6" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
     <PackageReference Include="Mono.Data.Sqlite.Portable" Version="1.0.3.5" />
+    <PackageReference Include="Newtonsoft.Json" Version="14.0.1-beta2" />
     <PackageReference Include="PCLStorage" Version="1.0.2" />
     <PackageReference Include="Plugin.BLE" Version="2.2.0-pre2" />
     <PackageReference Include="Plugin.Toast" Version="2.1.2" />
     <PackageReference Include="SharpCifs.Std" Version="0.2.13" />
-    <PackageReference Include="System.Data.SqlClient" Version="4.8.1" />
     <PackageReference Include="Xam.Plugin.SimpleAudioPlayer" Version="1.4.0" />
     <PackageReference Include="Xamarin.Forms" Version="4.8.0.1269" />
     <PackageReference Include="Xamarin.Essentials" Version="1.0.1" />

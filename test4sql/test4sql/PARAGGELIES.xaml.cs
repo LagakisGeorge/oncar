@@ -6,6 +6,75 @@ using System.Linq;
 using System.Text;
 using Xamarin.Forms;
 using Xamarin.Forms.Xaml;
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+            using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+                                            using System.Threading.Tasks;
+using test4sql.Services;
+
+using System.Threading.Tasks;
+using test4sql.Services;
+
+                                                                                                using System.Threading.Tasks;
+using test4sql.Services;
+
 //<<<<<<< HEAD
 // ' using ZXing.Net.Mobile.Forms;....
 //'=======
@@ -23,6 +92,7 @@ namespace test4sql
     [XamlCompilation(XamlCompilationOptions.Compile)]
     public partial class PARAGGELIES : ContentPage
     {
+     
 
         
         //IBluetoothLE ble;
@@ -572,7 +642,7 @@ namespace test4sql
             if   (flag==0 || flag>1)
             {
                 Show_list_Eidon(cck);
-                fisEIDH = 1; // για να tsimpaei  τα ειδη 
+                fisEIDH = 1; // για να tsimbaei  τα ειδη 
             }
             else
             {
@@ -625,8 +695,8 @@ namespace test4sql
                 if (Convert.ToInt64(Convert.ToDouble(CPOSO.Text.Replace(",","."))) > Convert.ToInt64(Convert.ToDouble(mpos)))
                 {
 
-                await DisplayAlert("ΕΧΩ ΥΠΟΛΟΙΠΟ "+mpos, "", "OK");
-                return;
+               // await DisplayAlert("ΕΧΩ ΥΠΟΛΟΙΠΟ "+mpos, "", "OK");
+               // return;
                 }
               }catch
                 {
