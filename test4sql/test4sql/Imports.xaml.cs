@@ -15,6 +15,9 @@ using Xamarin.Essentials;
 using Mono.Data.Sqlite;
 using test4sql.Services;
 using Newtonsoft.Json;
+using ZXing;
+using ZXing.Net.Mobile.Forms;
+
 
 namespace test4sql
 {
@@ -23,7 +26,8 @@ namespace test4sql
     {
 
         public SqlConnection con;
-        
+        public string AAdeUserID;
+        public string AAdePassword; 
 
         private readonly ApiService _apiService = new ApiService();
 
@@ -49,18 +53,18 @@ namespace test4sql
         {
             InitializeComponent();
             test22.IsVisible = false;
-            
+
         }
 
-       
+
         async void MIDAPOG(object sender, EventArgs e)
         {
 
 
-             MainPage.ExecuteSqlite("delete FROM EGGTIM");
+            MainPage.ExecuteSqlite("delete FROM EGGTIM");
 
             await DisplayAlert("ΔΙΑΓΡΑΦΗΚΕ ΟΚ", "ΔΙΑΓΡΑΦΗΚΕ Η ΑΠΟΓΡΑΦΗ", "OK");
-            
+
 
 
         }
@@ -68,15 +72,17 @@ namespace test4sql
         {
             try
             {
+               LoadAadeSettings();
+
                 var url = "https://mydataapidev.aade.gr/GetDeliveryNoteStatus?mark=400001978039538";  //'   ' "https://mydataapidev.aade.gr/";
-                var userId = "glagakis22";
-                var key = "534044b048f4023151f37c2a44282200";
-                
+                var userId = AAdeUserID; // "glagakis22";
+                var key = AAdePassword; //      "534044b 048f4 023151f 37c2a44 282200";
+
 
                 var txml = " ";
-                  //  "<InvoicesDoc xmlns=\"http://www.aade.gr/myDATA/invoice/v1.0\">" +
-                 //   "<invoice>...</invoice>" +
-                 //   "</InvoicesDoc>";
+                //  "<InvoicesDoc xmlns=\"http://www.aade.gr/myDATA/invoice/v1.0\">" +
+                //   "<invoice>...</invoice>" +
+                //   "</InvoicesDoc>";
 
                 var result = await _apiService.SendInvoiceXmlAsync(url, userId, key, txml);
                 await DisplayAlert("AADE Response", result, "OK");
@@ -95,12 +101,12 @@ namespace test4sql
                      "[ENAL] [nvarchar](25) ," +
                       "[YPOL] [real] ," +
                        "[XONDR] [real] ," +
-                        
+
                          "[DESM] [real] ," +
                          "[ANAM] [real] ," +
-                       "[BARCODE] [nvarchar](15)  )  " ;
+                       "[BARCODE] [nvarchar](15)  )  ";
 
-             MainPage.ExecuteSqlite(c);
+            MainPage.ExecuteSqlite(c);
 
             await DisplayAlert("ΕΙΔΗ ΟΚ", "ΕΙΔΗ ΔΗΜΙΟΥΡΓΗΘΗΚΑΝ", "OK");
 
@@ -109,7 +115,7 @@ namespace test4sql
             string nc = PARAGGELIES.ReadSQL("SELECT COUNT(*) AS CNTREC FROM pragma_table_info('EID') WHERE name='MON' ");
             if (Int16.Parse(nc) == 0)
             {
-                
+
                 MainPage.ExecuteSqlite("alter table EID ADD MON [varchar](5)");
                 MainPage.ExecuteSqlite("alter table EID ADD FPA INT");
 
@@ -121,7 +127,7 @@ namespace test4sql
             {
 
                 MainPage.ExecuteSqlite("alter table EID ADD XTI [real] ");
-               
+
 
             }
 
@@ -134,11 +140,11 @@ namespace test4sql
                     "[EPO] [nvarchar](255) ," +
                      "[DIE] [nvarchar](35) ," +
                        "[POL] [nvarchar](35) ," +
-                         "[THL] [nvarchar](35) ," +                    
+                         "[THL] [nvarchar](35) ," +
                        "[AFM] [nvarchar](15) )";
 
 
-             MainPage.ExecuteSqlite(c);
+            MainPage.ExecuteSqlite(c);
 
 
 
@@ -153,7 +159,7 @@ namespace test4sql
 
 
             // αν δεν υπαρχει το πεδιο "TYP" ΠΡΟΣΘΕΣΕ ΤΟ
-             nc=PARAGGELIES.ReadSQL("SELECT COUNT(*) AS CNTREC FROM pragma_table_info('PEL') WHERE name='TYP' ");
+            nc = PARAGGELIES.ReadSQL("SELECT COUNT(*) AS CNTREC FROM pragma_table_info('PEL') WHERE name='TYP' ");
             if (Int16.Parse(nc) == 0)
             {
                 MainPage.ExecuteSqlite("alter table PEL ADD TYP REAL");
@@ -164,7 +170,7 @@ namespace test4sql
             }
 
             // αν δεν υπαρχει το πεδιο "EPA" ΠΡΟΣΘΕΣΕ ΤΟ
-             nc = PARAGGELIES.ReadSQL("SELECT COUNT(*) AS CNTREC FROM pragma_table_info('PEL') WHERE name='EPA' ");
+            nc = PARAGGELIES.ReadSQL("SELECT COUNT(*) AS CNTREC FROM pragma_table_info('PEL') WHERE name='EPA' ");
             if (Int16.Parse(nc) == 0)
             {
                 MainPage.ExecuteSqlite("alter table PEL ADD R1 REAL");
@@ -179,7 +185,7 @@ namespace test4sql
             nc = PARAGGELIES.ReadSQL("SELECT COUNT(*) AS CNTREC FROM pragma_table_info('PEL') WHERE name='NUM1' ");
             if (Int16.Parse(nc) == 0)
             {
-                MainPage.ExecuteSqlite("alter table PEL ADD NUM1 REAL");              
+                MainPage.ExecuteSqlite("alter table PEL ADD NUM1 REAL");
                 MainPage.ExecuteSqlite("alter table PEL ADD CH2 [varchar](20)");
                 MainPage.ExecuteSqlite("alter table PEL ADD INT2 [INT] ");
 
@@ -199,9 +205,9 @@ namespace test4sql
             nc = PARAGGELIES.ReadSQL("SELECT COUNT(*) AS CNTREC FROM pragma_table_info('PEL') WHERE name='CH3' ");
             if (Int16.Parse(nc) == 0)
             {
-                
+
                 MainPage.ExecuteSqlite("alter table PEL ADD CH3 [varchar](40)");
-             
+
             }
 
 
@@ -257,16 +263,16 @@ namespace test4sql
                     "[ID]  INTEGER PRIMARY KEY )";
 
 
-   MainPage.ExecuteSqlite(c);
+            MainPage.ExecuteSqlite(c);
 
-            
+
 
 
 
 
             c = "CREATE TABLE IF NOT EXISTS EGG (" +
                    "[ATIM] [varchar](55)," +
-                   "[HME] [datetime] ," +                 
+                   "[HME] [datetime] ," +
                    "[KOD] [nvarchar](55) ," +
                    "[IDPEL] [int] ," +
                    "[XRE] [real] ," +
@@ -294,10 +300,10 @@ namespace test4sql
             if (Int16.Parse(nc) == 0)
             {
                 MainPage.ExecuteSqlite("alter table EGGTIM ADD FPA INT");
-              
+
             }
 
-         
+
 
 
 
@@ -351,9 +357,9 @@ namespace test4sql
 
 
             c = "CREATE TABLE IF NOT EXISTS ARITMISI( ID  INTEGER PRIMARY KEY,ARITMISI [int] )";
-                
 
-             MainPage.ExecuteSqlite(c);
+
+            MainPage.ExecuteSqlite(c);
 
             MainPage.ExecuteSqlite("INSERT INTO ARITMISI (ARITMISI) VALUES (0)");
             await DisplayAlert("ΑΡΙΘΜΗΣΗ ΟΚ", " ΔΗΜΙΟΥΡΓΗΘΗΚΑΝ", "OK");
@@ -381,13 +387,13 @@ namespace test4sql
             c = "CREATE TABLE IF NOT EXISTS PARALABES( ID  INTEGER PRIMARY KEY,ATIM [nvarchar](35),BARCODE [nvarchar](45) )";
 
 
-             MainPage.ExecuteSqlite(c);
+            MainPage.ExecuteSqlite(c);
 
 
             c = "CREATE TABLE IF NOT EXISTS BARCODES( ID  INTEGER PRIMARY KEY,KOD [nvarchar](25),BARCODE [nvarchar](15) )";
 
 
-             MainPage.ExecuteSqlite(c);
+            MainPage.ExecuteSqlite(c);
 
 
             c = "CREATE TABLE IF NOT EXISTS MEM( ID  INTEGER PRIMARY KEY,IP [nvarchar](45)," +
@@ -396,13 +402,13 @@ namespace test4sql
                        "[POL] [nvarchar](35) ," +
                          "[THL] [nvarchar](35) ," +
                        "[AFM] [nvarchar](15) )";
-            
+
 
             if (PARAGGELIES.NReadSQL("select count(*) from MEM") < 5)
             {
                 MainPage.ExecuteSqlite("INSERT INTO MEM (IP) VALUES ('*')");
                 MainPage.ExecuteSqlite("INSERT INTO MEM (IP) VALUES ('*')");
-                
+
             }
 
             await DisplayAlert("MEM ΟΚ", " ΔΗΜΙΟΥΡΓΗΘΗΚΑΝ", "OK");
@@ -422,42 +428,42 @@ namespace test4sql
 
             await DisplayAlert("BARDIA", " ΔΗΜΙΟΥΡΓΗΘΗΚΑΝ", "OK");
 
-             MainPage.ExecuteSqlite(c);
+            MainPage.ExecuteSqlite(c);
             if (PARAGGELIES.NReadSQL("select count(*) from BARDIA") < 1)
             {
                 MainPage.ExecuteSqlite("INSERT INTO BARDIA (ISOPEN) VALUES (0)");
-         
+
             }
 
 
 
-            c = " CREATE TABLE  IF NOT EXISTS TIMOKAT ( [KOD] [nvarchar](14) NOT NULL,"+
-                "[EKPT] [decimal](5, 2) NOT NULL, [TIMOK] [int] NOT NULL,[ONO] [nvarchar](35) NULL,"+
-                "[TIMOKPEL] [varchar](5) NULL,[TIMOKEID] [varchar](5) NULL,	[TIMH] [decimal](18, 0) NULL,"+
+            c = " CREATE TABLE  IF NOT EXISTS TIMOKAT ( [KOD] [nvarchar](14) NOT NULL," +
+                "[EKPT] [decimal](5, 2) NOT NULL, [TIMOK] [int] NOT NULL,[ONO] [nvarchar](35) NULL," +
+                "[TIMOKPEL] [varchar](5) NULL,[TIMOKEID] [varchar](5) NULL,	[TIMH] [decimal](18, 0) NULL," +
                 "[TIMOKID] [int] NOT NULL) ";
-             MainPage.ExecuteSqlite(c);
+            MainPage.ExecuteSqlite(c);
 
-             c = "CREATE TABLE IF NOT EXISTS PARASTAT( ID  INTEGER PRIMARY KEY,EIDOS [nvarchar](5)," +
-                    "[TITLOS] [nvarchar](30) ," +
-                     
-                      "[ARITMISI] [INT] ," +
-                       "[N1] [real] ," +
-                         "[N2] [real] ," +
-                         "[N3] [real] ," +
-                       "[C1] [nvarchar](15) ,[C2] [nvarchar](15) , [C3] [nvarchar](15) )  ";
+            c = "CREATE TABLE IF NOT EXISTS PARASTAT( ID  INTEGER PRIMARY KEY,EIDOS [nvarchar](5)," +
+                   "[TITLOS] [nvarchar](30) ," +
 
-             MainPage.ExecuteSqlite(c);
+                     "[ARITMISI] [INT] ," +
+                      "[N1] [real] ," +
+                        "[N2] [real] ," +
+                        "[N3] [real] ," +
+                      "[C1] [nvarchar](15) ,[C2] [nvarchar](15) , [C3] [nvarchar](15) )  ";
+
+            MainPage.ExecuteSqlite(c);
 
             if (PARAGGELIES.NReadSQL("select count(*) from PARASTAT") < 2)
             {
-                 MainPage.ExecuteSqlite("INSERT INTO PARASTAT (TITLOS,EIDOS) VALUES ('ΤΙΜΟΛΟΓΙΟ ΠΩΛΗΣΗΣ-Δ.Α.','T')");
-                 MainPage.ExecuteSqlite("INSERT INTO PARASTAT (TITLOS,EIDOS) VALUES ('ΔΕΛΤΙΟ ΑΠΟΣΤΟΛΗΣ','A')");
+                MainPage.ExecuteSqlite("INSERT INTO PARASTAT (TITLOS,EIDOS) VALUES ('ΤΙΜΟΛΟΓΙΟ ΠΩΛΗΣΗΣ-Δ.Α.','T')");
+                MainPage.ExecuteSqlite("INSERT INTO PARASTAT (TITLOS,EIDOS) VALUES ('ΔΕΛΤΙΟ ΑΠΟΣΤΟΛΗΣ','A')");
             }
 
             if (PARAGGELIES.NReadSQL("select count(*) from PARASTAT") < 3)
             {
                 MainPage.ExecuteSqlite("INSERT INTO PARASTAT (TITLOS,EIDOS) VALUES ('ΣΥΓΚΕΝΤΡΩΤΙΚΟ ΔΕΛΤΙΟ ΑΠΟΣΤΟΛΗΣ','τ')");
-               
+
             }
             if (PARAGGELIES.NReadSQL("select count(*) from PARASTAT") < 4)
             {
@@ -535,23 +541,23 @@ namespace test4sql
 
 
 
-            MainPage.ExecuteSqlite("CREATE TABLE IF NOT EXISTS   PARAGGMASTER ("+
-     "[TRAPEZI][nvarchar](55) ,"+
-	"[IDERGAZ][int] ,"+
-	"[HME][datetime] ,"+
-	"[IDBARDIA][int] ,"+
-	"[AJIA][real] ,"+
-	"[TROPOS][int] ,"+
-	"[NUM1][int] ,"+
-	"[NUM2][int] ,"+
-	"[CH1][nvarchar] (255) ,"+
-	"[CH2][nvarchar] (255) ,"+
-	"[TABLETN][int] ,"+
-	"[IDPARAGG][int] ,"+
-	"[CASH][real] ,"+
-	"[PIS1][real] ,"+
-	"[PIS2][real] ,"+
-	"[KERA][real] ,"+
+            MainPage.ExecuteSqlite("CREATE TABLE IF NOT EXISTS   PARAGGMASTER (" +
+     "[TRAPEZI][nvarchar](55) ," +
+    "[IDERGAZ][int] ," +
+    "[HME][datetime] ," +
+    "[IDBARDIA][int] ," +
+    "[AJIA][real] ," +
+    "[TROPOS][int] ," +
+    "[NUM1][int] ," +
+    "[NUM2][int] ," +
+    "[CH1][nvarchar] (255) ," +
+    "[CH2][nvarchar] (255) ," +
+    "[TABLETN][int] ," +
+    "[IDPARAGG][int] ," +
+    "[CASH][real] ," +
+    "[PIS1][real] ," +
+    "[PIS2][real] ," +
+    "[KERA][real] ," +
     "[ID] INTEGER PRIMARY KEY )");
 
 
@@ -594,10 +600,10 @@ namespace test4sql
             //Get the SmbFile specifying the file name to be created.
             CrossToastPopUp.Current.ShowToastMessage("loading...");
 
-           // var file = new SmbFile("smb://DESKTOP-MPGU8SB/backpel/PEL.txt");
-            var file = new SmbFile("smb://"+Globals.cIP +"/PEL.txt");
-           
-            
+            // var file = new SmbFile("smb://DESKTOP-MPGU8SB/backpel/PEL.txt");
+            var file = new SmbFile("smb://" + Globals.cIP + "/PEL.txt");
+
+
             //Get target's SmbFile.
             // var file = new SmbFile("smb://UserName:Password@ServerIP/ShareName/Folder/FileName.txt");
             // ΧΩΡΙς ΚΩΔΙΚΟ :   var file = new SmbFile("smb://192.168.1.4/backpel/EID.txt");
@@ -645,7 +651,7 @@ namespace test4sql
 
 
 
-                    n2 = MainPage.ExecuteSqlite("insert into PEL (KOD,EPO,AFM) VALUES ('" + lines2[0] + "','" + cc + "','"+lines2[1]+"');");
+                    n2 = MainPage.ExecuteSqlite("insert into PEL (KOD,EPO,AFM) VALUES ('" + lines2[0] + "','" + cc + "','" + lines2[1] + "');");
                     IMPORTEID.Text = lines[n];
 
 
@@ -674,47 +680,47 @@ namespace test4sql
             DOSQLQUERY(4);
         }
 
-    async void DOSQLQUERY(int num1 )
+        async void DOSQLQUERY(int num1)
 
         {
-           // RESULTS.Text=PARAGGELIES.ReadSQL(QUERY.Text );
-           try
+            // RESULTS.Text=PARAGGELIES.ReadSQL(QUERY.Text );
+            try
             {
 
-            
 
 
-            Monkeys = new List<Monkey>();
-            BindingContext = null;
 
-            string dbPath = Path.Combine(
-              Environment.GetFolderPath(Environment.SpecialFolder.Personal),
-              "adodemo.db3");
-            bool exists = File.Exists(dbPath);
-            if (!exists)
-            {
-                Console.WriteLine("Creating database");
-                // Need to create the database before seeding it with some data
-                Mono.Data.Sqlite.SqliteConnection.CreateFile(dbPath);
+                Monkeys = new List<Monkey>();
+                BindingContext = null;
 
-            }
+                string dbPath = Path.Combine(
+                  Environment.GetFolderPath(Environment.SpecialFolder.Personal),
+                  "adodemo.db3");
+                bool exists = File.Exists(dbPath);
+                if (!exists)
+                {
+                    Console.WriteLine("Creating database");
+                    // Need to create the database before seeding it with some data
+                    Mono.Data.Sqlite.SqliteConnection.CreateFile(dbPath);
 
-            SqliteConnection connection = new SqliteConnection("Data Source=" + dbPath);
-            // Open the database connection and create table with data
-            connection.Open();
+                }
+
+                SqliteConnection connection = new SqliteConnection("Data Source=" + dbPath);
+                // Open the database connection and create table with data
+                connection.Open();
 
 
-            var contents = connection.CreateCommand();
-            contents.CommandText = QUERY.Text;
-                                                                                                                                                           // contents.CommandText = "SELECT  * from PARALABES ; "; // +BARCODE.Text +"'";
-            var r = contents.ExecuteReader();
-            Console.WriteLine("Reading data");
-            
-            while (r.Read())
-            {
+                var contents = connection.CreateCommand();
+                contents.CommandText = QUERY.Text;
+                // contents.CommandText = "SELECT  * from PARALABES ; "; // +BARCODE.Text +"'";
+                var r = contents.ExecuteReader();
+                Console.WriteLine("Reading data");
+
+                while (r.Read())
+                {
                     if (num1 == 1)
                     {
-                       await DisplayAlert(r[0].ToString(),"ok","ok");
+                        await DisplayAlert(r[0].ToString(), "ok", "ok");
 
                         break;
 
@@ -730,16 +736,16 @@ namespace test4sql
                             idPEL = r[3].ToString()
                         });
                     }
-            }
+                }
 
-            listview.ItemsSource = Monkeys;
-            BindingContext = this;
-            
-            connection.Close();
+                listview.ItemsSource = Monkeys;
+                BindingContext = this;
 
-           
+                connection.Close();
 
-            BindingContext = this;
+
+
+                BindingContext = this;
 
             }
             catch
@@ -777,18 +783,18 @@ namespace test4sql
         async void test(object sender, EventArgs e)
         {
 
-          // ασυγχρονη εκτελεση  (δεν τρεχει με την πρωτη και ασπριζει η οθονη μετα το πέρας της ενημερωσης
+            // ασυγχρονη εκτελεση  (δεν τρεχει με την πρωτη και ασπριζει η οθονη μετα το πέρας της ενημερωσης
 
 
 
 
             await DisplayAlert("Εναρξη μεταφοράς ειδών ", "Είδη  ", "OK");
             CrossToastPopUp.Current.ShowToastMessage("loading ειδη");
-           // Imp_EIDH();
+            // Imp_EIDH();
             IMPORTEID.Text = "*** ΠΑΡΑΚΑΛΩ ΠΕΡΙΜΕΝΕΤΕ 133λεπτά*****";
             await DisplayAlert("2h-Εναρξη μεταφοράς ειδών", "Είδη  ", "OK");
-         //   Imp_EIDH();
-            await DisplayAlert("Telos--Εναρξη μεταφοράς ειδών", "Είδη  " , "OK");
+            //   Imp_EIDH();
+            await DisplayAlert("Telos--Εναρξη μεταφοράς ειδών", "Είδη  ", "OK");
 
 
 
@@ -804,7 +810,7 @@ namespace test4sql
 
         async void LImportEID(object sender, EventArgs e)
         {
-           
+
 
             string path = "/storage/emulated/0/lagakis2";  // Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments  );  // "/data/lagakis2"; 
 
@@ -850,13 +856,13 @@ namespace test4sql
 
         }
 
-         async  void ImportEID(object sender, EventArgs e)
+        async void ImportEID(object sender, EventArgs e)
         {
 
-           await DisplayAlert("Εναρξη μεταφοράς ειδών 3-5λεπτά", "Είδη  ", "OK");
-         //   CrossToastPopUp.Current.ShowToastMessage("loading ειδη");
-          //  int count = Imp_EIDH();
-         //   await DisplayAlert("ok ", "Είδη  "+count.ToString(), "OK");
+            await DisplayAlert("Εναρξη μεταφοράς ειδών 3-5λεπτά", "Είδη  ", "OK");
+            //   CrossToastPopUp.Current.ShowToastMessage("loading ειδη");
+            //  int count = Imp_EIDH();
+            //   await DisplayAlert("ok ", "Είδη  "+count.ToString(), "OK");
 
 
 
@@ -869,10 +875,10 @@ namespace test4sql
               await DisplayAlert("--Εναρξη μεταφοράς ειδών", "Είδη που περάσ "+count.ToString (), "OK");
             */
 
-        //  }
+            //  }
 
 
-         //  int  Imp_EIDH() {
+            //  int  Imp_EIDH() {
 
             BindingContext = null;
             Monkeys = new List<Monkey>();
@@ -880,15 +886,15 @@ namespace test4sql
             // Task.Delay(1000).Wait();
             Thread.Sleep(500);
             int n = 0;
-           
-            var file = new SmbFile("smb://"+Globals.cIP +"/EID.txt");
+
+            var file = new SmbFile("smb://" + Globals.cIP + "/EID.txt");
             //Get target's SmbFile.
             // var file = new SmbFile("smb://UserName:Password@ServerIP/ShareName/Folder/FileName.txt");
             // ΧΩΡΙς ΚΩΔΙΚΟ :   var file = new SmbFile("smb://192.168.1.4/backpel/EID.txt");
             try
             {
 
-               int n22 = MainPage.ExecuteSqlite("delete from EID;");
+                int n22 = MainPage.ExecuteSqlite("delete from EID;");
                 Thread.Sleep(1500);
                 // Κωδικός0;       Περιγραφή1;                        ΕΝΑΛ.ΚΩΔΙΚΟΣ2; Χονδρικής3; Υπολ.1-4; Δεσμευμένα5; Αναμενόμενα6; Barcode 7   
                 //  12 - 01 - 30; ΛΑΜΠΑΔΑ ΚΕΡΙΝΗ ΚΟΚΚΙΝΗ ΚΑΛΛΑΣ/ ΤΡΙΑΝ; 12 - 01 - 30; 2,7000; ; 3; ; 5200001201306
@@ -916,22 +922,22 @@ namespace test4sql
                 ((Stream)readStream).CopyTo(memStream);
                 //Dispose readable stream.
                 readStream.Dispose();
-              //  Console.WriteLine(Encoding.UTF8.GetString(memStream.ToArray()));
+                //  Console.WriteLine(Encoding.UTF8.GetString(memStream.ToArray()));
                 byte[] bytes = memStream.ToArray();
-             //   await DisplayAlert("Error", Encoding.UTF8.GetString(bytes), "OK");
+                //   await DisplayAlert("Error", Encoding.UTF8.GetString(bytes), "OK");
                 String g = Encoding.UTF8.GetString(memStream.ToArray());
                 string[] lines = g.Split('\n');
-               // IMPORTEID.Text=  lines[1] + "=" + lines[2] + "=" + lines[3];
+                // IMPORTEID.Text=  lines[1] + "=" + lines[2] + "=" + lines[3];
 
 
                 //  await DisplayAlert("Error", Encoding.UTF8.GetString(memStream.ToArray()), "OK");
                 int n2;// = MainPage.ExecuteSqlite("dd");
 
-                
 
-               // ξεκιναει απο 1 για να αποφυγει την επικεφαλιδα
 
-                for (n=1;n<lines.Length-1;n++ )
+                // ξεκιναει απο 1 για να αποφυγει την επικεφαλιδα
+
+                for (n = 1; n < lines.Length - 1; n++)
 
 
 
@@ -939,62 +945,67 @@ namespace test4sql
 
 
                     try
-                    { 
-
-
-                    string[] lines2 = lines[n].Split(';');
-                    string cc = lines2[1];
-                    cc = cc.Replace("'", "`");
-
-                    string enal = lines2[2];
-                    if (enal.Length == 0) { enal = "0"; };
-                    enal = enal.Replace("'", "`");
-
-                    string ypol = lines2[4];
-                    if (ypol.Length == 0) { ypol = "0"; };
-                    ypol = ypol.Replace(",", ".");
-
-                    string xondr = lines2[3];
-                    if (xondr.Length == 0) { xondr = "0"; };
-                    xondr = xondr.Replace(",", ".");
-
-                    string desm = lines2[5];
-                    if (desm.Length == 0) { desm = "0"; };
-                    desm = desm.Replace(",", ".");
-
-                    string anam = lines2[6];
-                    if (anam.Length == 0) { anam = "0"; };
-                    anam = anam.Replace(",", ".");
-
-                    if (n < 1000)
                     {
-                        Monkeys.Add(new Monkey
+
+
+                        string[] lines2 = lines[n].Split(';');
+                        string cc = lines2[1];
+                        cc = cc.Replace("'", "`");
+
+                        string enal = lines2[2];
+                        if (enal.Length == 0) { enal = "0"; }
+                        ;
+                        enal = enal.Replace("'", "`");
+
+                        string ypol = lines2[4];
+                        if (ypol.Length == 0) { ypol = "0"; }
+                        ;
+                        ypol = ypol.Replace(",", ".");
+
+                        string xondr = lines2[3];
+                        if (xondr.Length == 0) { xondr = "0"; }
+                        ;
+                        xondr = xondr.Replace(",", ".");
+
+                        string desm = lines2[5];
+                        if (desm.Length == 0) { desm = "0"; }
+                        ;
+                        desm = desm.Replace(",", ".");
+
+                        string anam = lines2[6];
+                        if (anam.Length == 0) { anam = "0"; }
+                        ;
+                        anam = anam.Replace(",", ".");
+
+                        if (n < 1000)
                         {
-                            Name = lines2[0],
+                            Monkeys.Add(new Monkey
+                            {
+                                Name = lines2[0],
 
-                            Location = cc,
-                            ImageUrl = ypol,
-                            idPEL = xondr
-                        });
-                    }
-
-
-
-                 
+                                Location = cc,
+                                ImageUrl = ypol,
+                                idPEL = xondr
+                            });
+                        }
 
 
 
 
 
-                    // Κωδικός0;Περιγραφή1;ΕΝΑΛ.ΚΩΔΙΚΟΣ2;Χονδρικής3;Υπολ.1-4; Δεσμευμένα5; Αναμενόμενα6; Barcode 7   
-                    n2 = MainPage.ExecuteSqlite("insert into EID (KOD,ONO,BARCODE) VALUES ('"+lines2[0]+ "','" + lines2[1] + "','"+lines2[0]+"');");
-                    //    IMPORTEID.Text = lines[n] ;
+
+
+
+
+                        // Κωδικός0;Περιγραφή1;ΕΝΑΛ.ΚΩΔΙΚΟΣ2;Χονδρικής3;Υπολ.1-4; Δεσμευμένα5; Αναμενόμενα6; Barcode 7   
+                        n2 = MainPage.ExecuteSqlite("insert into EID (KOD,ONO,BARCODE) VALUES ('" + lines2[0] + "','" + lines2[1] + "','" + lines2[0] + "');");
+                        //    IMPORTEID.Text = lines[n] ;
                     }
                     catch
                     {
-                       // BindingContext = this;
+                        // BindingContext = this;
                         //  await DisplayAlert("ΔΕΝ ΔΙΑΒΑΖΕΙ ΤΟ ΑΡΧΕΙΟ EID.txt", "....", "OK");
-                       // return n;
+                        // return n;
                     }
 
                     // do something every 60 seconds
@@ -1012,13 +1023,13 @@ namespace test4sql
 
                     if (n == 1000)
                     {
-                    //    int c1 = 0;
-                       // PROG.ProgressColor = Color.Blue ;
-                       // await PROG.ProgressTo(1, 255500, Easing.Linear);
+                        //    int c1 = 0;
+                        // PROG.ProgressColor = Color.Blue ;
+                        // await PROG.ProgressTo(1, 255500, Easing.Linear);
                     }
 
 
-                      
+
 
 
 
@@ -1027,14 +1038,14 @@ namespace test4sql
 
 
                 Thread.Sleep(3500);
-              //  BindingContext = this;
+                //  BindingContext = this;
 
                 //  return true; // runs again, or false to stop
                 // });
 
-                 await DisplayAlert("τελος μεταφοράς","Είδη που περάστηκαν "+ (lines.Length - 1).ToString(), "OK"); ;
+                await DisplayAlert("τελος μεταφοράς", "Είδη που περάστηκαν " + (lines.Length - 1).ToString(), "OK"); ;
 
-            //    return lines.Length;
+                //    return lines.Length;
 
 
 
@@ -1042,9 +1053,9 @@ namespace test4sql
             }
             catch
             {
-              //  BindingContext = this;
+                //  BindingContext = this;
                 //  await DisplayAlert("ΔΕΝ ΔΙΑΒΑΖΕΙ ΤΟ ΑΡΧΕΙΟ EID.txt", "....", "OK");
-              //  return n;
+                //  return n;
             }
 
 
@@ -1102,14 +1113,14 @@ namespace test4sql
             MainPage.ExecuteSqlite("delete from KATHG;");
 
             String SYNT = "";
-          //  if (TEST2.BackgroundColor == Xamarin.Forms.Color.Green)
+            //  if (TEST2.BackgroundColor == Xamarin.Forms.Color.Green)
             //    SYNT = " TOP 20 ";
 
 
             //--------------------------------------  TRAPEZIA -----------------------------------------------------------
             try
             {
-               //Monkeys = new List<Monkey>();
+                //Monkeys = new List<Monkey>();
                 DataTable dt = new DataTable();
                 SqlCommand cmd3 = new SqlCommand("select " + SYNT + " ISNULL(ONO,'') AS ONO,ISNULL(KATEILHMENO,0) AS KATEILHMENO,ISNULL(SYNOLO,0) AS SYNOLO,ISNULL(NUM1,'') AS NUM1,ISNULL(NUM2,0) AS NUM2,ISNULL(CH1,'') AS CH1,ISNULL(CH2,'') AS CH2,ISNULL(IDPARAGG,0) AS IDPARAGG   FROM TABLES ", con);
                 var adapter2 = new SqlDataAdapter(cmd3);
@@ -1151,13 +1162,13 @@ namespace test4sql
 
 
 
-                    int n2 = MainPage.ExecuteSqlite("insert into TABLES (ONO,CH1,CH2,KATEILHMENO,SYNOLO,NUM1,NUM2,IDPARAGG) VALUES ('" + ONO + "','" + CH1 + "','" + CH2 + "'," + KATEILHMENO + "," + SYNOLO + "," + NUM1 + "," + NUM2 +","+ IDPARAGG+ ");");
+                    int n2 = MainPage.ExecuteSqlite("insert into TABLES (ONO,CH1,CH2,KATEILHMENO,SYNOLO,NUM1,NUM2,IDPARAGG) VALUES ('" + ONO + "','" + CH1 + "','" + CH2 + "'," + KATEILHMENO + "," + SYNOLO + "," + NUM1 + "," + NUM2 + "," + IDPARAGG + ");");
                 } // FOR
 
-               
-               
 
-              //  BindingContext = this;
+
+
+                //  BindingContext = this;
             }
             catch (Exception ex)
             {
@@ -1244,7 +1255,7 @@ namespace test4sql
                     string NUM2 = dt.Rows[k]["NUM2"].ToString();
                     NUM2 = NUM2.Replace(",", ".");
 
-                 
+
 
 
 
@@ -1306,15 +1317,113 @@ namespace test4sql
             DOSQLQUERY(1);
         }
 
-       
+        private async void ScanAadeMarkClicked(object sender, EventArgs e)
+        {
+            var scanPage = new ZXingScannerPage(new MobileBarcodeScanningOptions
+            {
+                AutoRotate = true,
+                TryHarder = true,
+                PossibleFormats = new List<BarcodeFormat>
+                {
+                    BarcodeFormat.CODE_128,
+                    BarcodeFormat.CODE_39,
+                    BarcodeFormat.EAN_13,
+                    BarcodeFormat.EAN_8,
+                    BarcodeFormat.QR_CODE
+                }
+            });
+
+            scanPage.OnScanResult += result =>
+            {
+                scanPage.IsScanning = false;
+
+                Device.BeginInvokeOnMainThread(async () =>
+                {
+                    AadeMarkEntry.Text = result?.Text ?? string.Empty;
+                    await Navigation.PopModalAsync();
+                });
+            };
+
+            await Navigation.PushModalAsync(scanPage);
+        }
+
+        private class AadeSettings
+        {
+
+            public string Url { get; set; }
+            public string Mark { get; set; }
+            public string UserId { get; set; }
+        }
+
+        private string AadeSettingsFilePath
+        {
+            get { return Path.Combine(FileSystem.AppDataDirectory, "aade-settings.json"); }
+        }
+
+        private async void SaveAadeSettingsClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                var settings = new AadeSettings
+                {
+                    Url = AadeUrlEntry.Text ?? "",
+                    Mark = AadeMarkEntry.Text ?? "",
+                    UserId = AadeUserIdEntry.Text ?? ""
+                };
+
+                var json = JsonConvert.SerializeObject(settings, Formatting.Indented);
+                File.WriteAllText(AadeSettingsFilePath, json);
+
+                await SecureStorage.SetAsync("AADE_SUBSCRIPTION_KEY", AadeKeyEntry.Text ?? "");
+
+                await DisplayAlert("OK", "Αποθηκεύτηκαν.", "OK");
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", ex.Message, "OK");
+            }
+        }
+
+        private async void LoadAadeSettingsClicked(object sender, EventArgs e)
+
+        {
+            int okk;
+               LoadAadeSettings();
+            await DisplayAlert("OK", "Φορτώθηκαν.", "OK");
+        }
+
+        private async  void LoadAadeSettings()
+        {
+
+        
+            try
+            {
+                if (File.Exists(AadeSettingsFilePath))
+                {
+                    var json = File.ReadAllText(AadeSettingsFilePath);
+                    var settings = JsonConvert.DeserializeObject<AadeSettings>(json);
+
+                    if (settings != null)
+                    {
+                        AadeUrlEntry.Text = settings.Url;
+                        AadeMarkEntry.Text = settings.Mark;
+                        AadeUserIdEntry.Text = settings.UserId;
+                        AAdeUserID= settings.UserId;
+                    }
+                }
+
+                var key = await SecureStorage.GetAsync("AADE_SUBSCRIPTION_KEY");
+                AadeKeyEntry.Text = key ?? "";
+                AAdePassword= key ?? "";
+                return ;
+              
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", ex.Message, "OK");
+                return ;
+            }
+        }
+
     }
 }
-
-
-
-
-
-
-           
-        
- 

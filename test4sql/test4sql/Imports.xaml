@@ -1,152 +1,109 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:test4sql.Controls"
              x:Class="test4sql.Page2">
     <ContentPage.Content>
-        <StackLayout>
+        <controls:IndicatorScrollView>
+            <StackLayout>
+
+                <ProgressBar x:Name="PROG" ProgressColor="Orange" />
+
+                <StackLayout Orientation="Horizontal" Padding="5" Spacing="10">
+                    <Button x:Name="IMPORTEID"
+                            Text="ImportEID"
+                            BackgroundColor="Green"
+                            Clicked="ImportEID" />
+
+                    <Button x:Name="EidhL"
+                            Text="Ειδη Τοπικά"
+                            BackgroundColor="Green"
+                            Clicked="LImportEID" />
+                </StackLayout>
+
+                <StackLayout Padding="5" Spacing="6">
+                    <Entry x:Name="AadeUrlEntry"
+            Placeholder="AADE URL"
+            Text="https://mydataapidev.aade.gr/myDATA/GetDeliveryNoteStatus" />
+
+                    <StackLayout Orientation="Horizontal" Spacing="8">
+                        <Entry x:Name="AadeMarkEntry"
+            Placeholder="Mark"
+            Text="400001978039538"
+            HorizontalOptions="FillAndExpand" />
+                        <Button Text="Scan"
+            Clicked="ScanAadeMarkClicked" />
+                    </StackLayout>
+
+                    <Entry x:Name="AadeUserIdEntry"
+            Placeholder="aade-user-id" />
+
+                    <Entry x:Name="AadeKeyEntry"
+            Placeholder="Subscription Key"
+            IsPassword="True" />
+
+                    <StackLayout Orientation="Horizontal" Spacing="10">
+                        <Button Text="Save Settings" Clicked="SaveAadeSettingsClicked" />
+                        <Button Text="Load Settings" Clicked="LoadAadeSettingsClicked" />
+               
+                        <Button x:Name="PRINTINVOICEPDF" Text="PRINT INVOICE PDF" BackgroundColor="Green" />
 
 
-            <ProgressBar x:Name="PROG" ProgressColor="Orange" />
+                    </StackLayout>
+                </StackLayout>
 
 
-            <StackLayout Orientation="Horizontal" Padding="5" Spacing="10">
-                <Button  x:Name="IMPORTEID"  
-                Text="ImportEID"
-                     BackgroundColor="Green"
-                        Clicked="ImportEID" 
-                  />
+         <Button x:Name="CALLAPI" Text="CALL API LOGIN" Clicked="CallApiLogin" BackgroundColor="Green" />
+                        <Button x:Name="CALLAADEAPI" Text="SEND AADE XML" Clicked="CallAadeApi" BackgroundColor="Green" />
 
-                <Button  x:Name="EidhL"  
-                Text="Ειδη Τοπικά"
-                     BackgroundColor="Green"
-                        Clicked="LImportEID" 
-                  />
 
+
+                <controls:IndicatorScrollView Orientation="Horizontal">
+                    <StackLayout Orientation="Horizontal" Padding="5" Spacing="10">
+                        <Button x:Name="IMPORTPEL" Text="import ΠΕΛΑΤΩΝ" Clicked="ImportPEL" />
+                        <Button x:Name="test2" Text="ASYNC IMPORT EID" Clicked="test" />
+                        <Button x:Name="test22" Text="test2" />
+                        <Button x:Name="CREATETABLES" Text="ΔΗΜΙΟΥΡΓΙΑ ΠΙΝΑΚΩΝ" Clicked="CreateTables" />
+                        <Button x:Name="BMIDAPOG" Text="ΜΗΔΕΝΙΣΜΟΣ ΑΠΟΓΡΑΦΗΣ" Clicked="MIDAPOG" BackgroundColor="Green" />
+                        <Button x:Name="CMDupdateWeb" Text="Αναβάθμιση" Clicked="updateWeb" BackgroundColor="Green" />
+                        <Button x:Name="IMPBAR" Text="IMPORT BAR RESTAURANT" Clicked="SUBIMPBAR" BackgroundColor="Green" />
+                  
+                    </StackLayout>
+                </controls:IndicatorScrollView>
+
+                <ProgressBar />
+
+                <Entry x:Name="QUERY" Placeholder="" />
+
+                <StackLayout Orientation="Horizontal" Padding="5" Spacing="10">
+                    <Button x:Name="SQLQUERY" Clicked="SQLQUERYF" Text="QUERY-4FIELD" />
+                    <Button x:Name="SQLQUERY1" Clicked="SQLQUERYF1" Text="QUERY1" />
+                    <Button x:Name="SQLEXECUTE" Clicked="SQLEXECUTEF" Text="SQLEXECUTE" />
+                </StackLayout>
+
+                <Label x:Name="RESULTS"
+                       Text="!"
+                       HorizontalOptions="CenterAndExpand" />
+
+                <ListView ItemsSource="{Binding Monkeys}"
+                          x:Name="listview"
+                          HasUnevenRows="true">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <ViewCell>
+                                <StackLayout Orientation="Horizontal">
+                                    <Label Grid.Column="1" Text="{Binding Name}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Location}" />
+                                    <Label Text="{Binding idPEL}" />
+                                    <Label Text="{Binding ImageUrl}" />
+                                </StackLayout>
+                            </ViewCell>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+               
             </StackLayout>
-            
-            
-            
-            
-            <Button x:Name="IMPORTPEL" 
-                      Text="import ΠΕΛΑΤΩΝ"
-                       Clicked="ImportPEL" 
-               
-                 />
-
-            <Button x:Name="test2"
-                      Text="ASYNC IMPORT EID"
-                       Clicked="test" 
-            />
-
-            <Button x:Name="test22"
-                      Text="test2"
-                       
-            />
-
-            <Button x:Name="CREATETABLES"
-                      Text="ΔΗΜΙΟΥΡΓΙΑ ΠΙΝΑΚΩΝ"
-                       Clicked="CreateTables" 
-               
-                 />
-
-            <Button x:Name="BMIDAPOG"
-                      Text="ΜΗΔΕΝΙΣΜΟΣ ΑΠΟΓΡΑΦΗΣ"
-                       Clicked="MIDAPOG" 
-                     BackgroundColor="Green"
-               
-                 />
-
-            <Button x:Name="CMDupdateWeb"
-                      Text="Αναβάθμιση"
-                       Clicked="updateWeb" 
-                     BackgroundColor="Green"
-               
-                 />
-
-
-
-            <Button x:Name="IMPBAR"
-                      Text="IMPORT BAR RESTAURANT"
-                       Clicked="SUBIMPBAR" 
-                     BackgroundColor="Green"
-               
-                 />
-           
-
-
-
-
-            <ProgressBar />
-
-
-            <Entry x:Name="QUERY" Placeholder="" />
-
-            <StackLayout Orientation="Horizontal" Padding="5" Spacing="10">
-                <Button x:Name="SQLQUERY" Clicked="SQLQUERYF"
-                      Text="QUERY-4FIELDS"/>
-                
-                <Button x:Name="SQLQUERY1" Clicked="SQLQUERYF1"
-                      Text="QUERY1"/>
-
-                <Button x:Name="SQLEXECUTE" Clicked="SQLEXECUTEF"
-                      Text="SQLEXECUTE" />
-
-
-            </StackLayout> 
-
-
-
-                <Label x:Name="RESULTS" Text="!"
-                
-                HorizontalOptions="CenterAndExpand" />
-
-            <ListView ItemsSource="{Binding Monkeys}"
-                       x:Name="listview"
-                  HasUnevenRows="true"  >
-                <!-- ItemSelected="OnListViewItemSelected" 
-                  ItemTapped="OnListViewItemTapped"   -->   
-
-                <ListView.ItemTemplate>
-                    <DataTemplate>
-                        <ViewCell>
-                            <StackLayout Orientation="Horizontal" >
-
-                                <Label Grid.Column="1" 
-                                   Text="{Binding Name}"
-                                   FontAttributes="Bold" />
-                                <Label 
-                                    
-                                   Text="{Binding Location}"
-                                    />
-
-                                <Label                                    
-                                   Text="{Binding idPEL}"
-                                    />
-                                <Label                                    
-                                   Text="{Binding ImageUrl}" 
-                                    />
-
-
-                            
-
-
-                            </StackLayout>
-                        </ViewCell>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-
-            <Button x:Name="CALLAPI"
-        Text="CALL API LOGIN"
-        Clicked="CallApiLogin"
-        BackgroundColor="Green" />
-            
-            <Button x:Name="PRINTINVOICEPDF"
-        Text="PRINT INVOICE PDF"
-      
-        BackgroundColor="Green" />
-
-
-        </StackLayout>
+        </controls:IndicatorScrollView>
     </ContentPage.Content>
 </ContentPage>
