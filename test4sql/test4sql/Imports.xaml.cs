@@ -14,6 +14,7 @@ using System.Data;
 using Xamarin.Essentials;
 using Mono.Data.Sqlite;
 using test4sql.Services;
+using Newtonsoft.Json;
 
 namespace test4sql
 {
@@ -63,7 +64,28 @@ namespace test4sql
 
 
         }
+        private async void CallAadeApi(object sender, EventArgs e)
+        {
+            try
+            {
+                var url = "https://mydataapidev.aade.gr/GetDeliveryNoteStatus?mark=400001978039538";  //'   ' "https://mydataapidev.aade.gr/";
+                var userId = "glagakis22";
+                var key = "534044b048f4023151f37c2a44282200";
+                
 
+                var txml = " ";
+                  //  "<InvoicesDoc xmlns=\"http://www.aade.gr/myDATA/invoice/v1.0\">" +
+                 //   "<invoice>...</invoice>" +
+                 //   "</InvoicesDoc>";
+
+                var result = await _apiService.SendInvoiceXmlAsync(url, userId, key, txml);
+                await DisplayAlert("AADE Response", result, "OK");
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("AADE Error", ex.Message, "OK");
+            }
+        }
 
         async void CreateTables(object sender, EventArgs e)
         {
@@ -362,12 +384,10 @@ namespace test4sql
              MainPage.ExecuteSqlite(c);
 
 
-
             c = "CREATE TABLE IF NOT EXISTS BARCODES( ID  INTEGER PRIMARY KEY,KOD [nvarchar](25),BARCODE [nvarchar](15) )";
 
 
              MainPage.ExecuteSqlite(c);
-
 
 
             c = "CREATE TABLE IF NOT EXISTS MEM( ID  INTEGER PRIMARY KEY,IP [nvarchar](45)," +
