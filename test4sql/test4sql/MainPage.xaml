@@ -38,6 +38,9 @@
         <Button Text="ΤΙΜΟΛΟΓΗΣΗ"
                 Clicked="PARAGG" />
 
+        <Button Text="AADE FORM"
+                Clicked="OpenAadeForm" />
+
 
 
         <Button x:Name="but1" 

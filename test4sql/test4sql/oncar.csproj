@@ -60,6 +60,9 @@
     <Compile Update="Imports.xaml.cs">
       <DependentUpon>Imports.xaml</DependentUpon>
     </Compile>
+    <Compile Update="aadeform.xaml.cs">
+      <DependentUpon>aadeform.xaml</DependentUpon>
+    </Compile>
     <Compile Update="SUPER - Copy.xaml.cs">
       <DependentUpon>%(Filename)</DependentUpon>
     </Compile>
@@ -72,6 +75,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Update="aadeform.xaml">
+      <Generator>MSBuild:UpdateDesignTimeXaml</Generator>
+    </EmbeddedResource>
     <EmbeddedResource Update="Imports.xaml">
       <Generator>MSBuild:UpdateDesignTimeXaml</Generator>
     </EmbeddedResource>

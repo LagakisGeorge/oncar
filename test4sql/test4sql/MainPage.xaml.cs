@@ -436,6 +436,11 @@ namespace test4sql
            
         }
 
+        private async void OpenAadeForm(object sender, EventArgs e)
+        {
+            await Navigation.PushAsync(new aadeform());
+        }
+
 
         private async void FSEARCH(object sender, EventArgs e)
         {

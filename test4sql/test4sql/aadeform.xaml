@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://xamarin.com/schemas/2014/forms"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="test4sql.aadeform"
+             Title="AADE Form">
+    <ContentPage.Content>
+        <ScrollView>
+            <StackLayout Padding="16" Spacing="10">
+                <Entry x:Name="AadeUrlEntry"
+                       Placeholder="AADE URL"
+                       Text="https://mydataapidev.aade.gr/myDATA/GetDeliveryNoteStatus" />
+
+                <StackLayout Orientation="Horizontal" Spacing="8">
+                    <Entry x:Name="AadeMarkEntry"
+                           Placeholder="Mark"
+                           Text="400001978039538"
+                           HorizontalOptions="FillAndExpand" />
+                    <Button Text="Scan"
+                            Clicked="ScanAadeMarkClicked" />
+                </StackLayout>
+
+                <Entry x:Name="AadeUserIdEntry"
+                       Placeholder="aade-user-id" />
+
+                <Entry x:Name="AadeKeyEntry"
+                       Placeholder="Subscription Key"
+                       IsPassword="True" />
+
+                <StackLayout Orientation="Horizontal" Spacing="10">
+                    <Button Text="Save Settings" Clicked="SaveAadeSettingsClicked" />
+                    <Button Text="Load Settings" Clicked="LoadAadeSettingsClicked" />
+                </StackLayout>
+
+                <Button Text="CALL API LOGIN" Clicked="CallApiLogin" BackgroundColor="Green" />
+                <Button Text="SEND AADE XML" Clicked="CallAadeApi" BackgroundColor="Green" />
+            </StackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>

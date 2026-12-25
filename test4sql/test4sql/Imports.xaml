@@ -26,14 +26,9 @@
             Placeholder="AADE URL"
             Text="https://mydataapidev.aade.gr/myDATA/GetDeliveryNoteStatus" />
 
-                    <StackLayout Orientation="Horizontal" Spacing="8">
-                        <Entry x:Name="AadeMarkEntry"
+                    <Entry x:Name="AadeMarkEntry"
             Placeholder="Mark"
-            Text="400001978039538"
-            HorizontalOptions="FillAndExpand" />
-                        <Button Text="Scan"
-            Clicked="ScanAadeMarkClicked" />
-                    </StackLayout>
+            Text="400001978039538" />
 
                     <Entry x:Name="AadeUserIdEntry"
             Placeholder="aade-user-id" />

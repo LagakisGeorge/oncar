@@ -16,8 +16,8 @@ using Mono.Data.Sqlite;
 using test4sql.Services;
 using Newtonsoft.Json;
 using ZXing;
+using ZXing.Mobile;
 using ZXing.Net.Mobile.Forms;
-
 
 namespace test4sql
 {
@@ -74,7 +74,19 @@ namespace test4sql
             {
                LoadAadeSettings();
 
-                var url = "https://mydataapidev.aade.gr/GetDeliveryNoteStatus?mark=400001978039538";  //'   ' "https://mydataapidev.aade.gr/";
+                var baseUrl = (AadeUrlEntry.Text ?? string.Empty).Trim();
+                var mark = (AadeMarkEntry.Text ?? string.Empty).Trim();
+
+                if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(mark))
+                {
+                    await DisplayAlert("Error", "Συμπληρώστε URL και Mark.", "OK");
+                    return;
+                }
+
+                var separator = baseUrl.Contains("?") ? "&" : "?";
+                var url = baseUrl + separator + "mark=" + Uri.EscapeDataString(mark);
+                //url = "https://mydataapidev.aade.gr/GetDeliveryNoteStatus?mark=400001978039538";  //'   ' "https://mydataapidev.aade.gr/";
+
                 var userId = AAdeUserID; // "glagakis22";
                 var key = AAdePassword; //      "534044b 048f4 023151f 37c2a44 282200";
 
@@ -1349,7 +1361,6 @@ namespace test4sql
 
         private class AadeSettings
         {
-
             public string Url { get; set; }
             public string Mark { get; set; }
             public string UserId { get; set; }
