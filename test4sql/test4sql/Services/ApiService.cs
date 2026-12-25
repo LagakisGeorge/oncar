@@ -85,5 +85,41 @@ namespace test4sql.Services
                 return ((int)response.StatusCode) + " - " + responseText;
             }
         }
+
+        public async Task<string> SendPutXmlAsync(string url, string userId, string subscriptionKey, string xmlBody)
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+
+            var putResult = await SendXmlAsync(HttpMethod.Put, url, userId, subscriptionKey, xmlBody).ConfigureAwait(false);
+
+            // Some AADE gateway routes may reject PUT in DEV and proxy-fail with 502.
+            // Fallback to POST once so user can continue testing.
+            if (putResult.StartsWith("502 -") || putResult.StartsWith("405 -") || putResult.StartsWith("404 -"))
+            {
+                var postResult = await SendXmlAsync(HttpMethod.Post, url, userId, subscriptionKey, xmlBody).ConfigureAwait(false);
+                return "PUT failed => " + putResult + " | POST fallback => " + postResult;
+            }
+
+            return putResult;
+        }
+
+        private async Task<string> SendXmlAsync(HttpMethod method, string url, string userId, string subscriptionKey, string xmlBody)
+        {
+            using (var request = new HttpRequestMessage(method, url))
+            using (var content = new StringContent(xmlBody ?? string.Empty, Encoding.UTF8, "application/xml"))
+            using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60)))
+            {
+                request.Content = content;
+                request.Headers.Add("aade-user-id", userId ?? string.Empty);
+                request.Headers.Add("Ocp-Apim-Subscription-Key", subscriptionKey ?? string.Empty);
+                request.Headers.Accept.Clear();
+                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/xml"));
+                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                var response = await Client.SendAsync(request, cts.Token).ConfigureAwait(false);
+                var responseText = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                return ((int)response.StatusCode) + " - " + responseText;
+            }
+        }
     }
 }

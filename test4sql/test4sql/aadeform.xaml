@@ -33,6 +33,7 @@
 
                 <Button Text="CALL API LOGIN" Clicked="CallApiLogin" BackgroundColor="Green" />
                 <Button Text="SEND AADE XML" Clicked="CallAadeApi" BackgroundColor="Green" />
+                <Button Text="AADE PARADOSI (PUT)" Clicked="CallAadeParadosi" BackgroundColor="Green" />
             </StackLayout>
         </ScrollView>
     </ContentPage.Content>

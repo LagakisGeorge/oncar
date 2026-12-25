@@ -47,11 +47,43 @@ namespace test4sql
             }
         }
 
+        private async void CallAadeParadosi(object sender, EventArgs e)
+        {
+            try
+            {
+                await LoadAadeSettings();
+
+                var baseUrl = "https://mydataapidev.aade.gr/ConfirmDeliveryOutcome";
+                if (string.IsNullOrWhiteSpace(baseUrl))
+                {
+                    await DisplayAlert("Error", "Συμπληρώστε URL.", "OK");
+                    return;
+                }
+
+                var userId = AAdeUserID;
+                var key = AAdePassword;
+
+                var xmlBody = "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+                            + "<ConfirmDeliveryOutcomeRequest>"
+                            + "<qrUrl>https://mydataapidev.aade.gr/TimologioQR/QRInfo?q=NziZ2b5egY41ooVijo%2fjtUszlmCIKIT5uKKzsGQfuYkFVVtdPVKo7wW6YuHjt6wza5xc7%2bLNt7Cs1QEbmzJhzZ2DdUQiWQfiIqEYvj38pLg%3d"
+                           + "</qrUrl>"
+                            + "<outcome>FULL</outcome>"
+                            + "</ConfirmDeliveryOutcomeRequest>";
+
+                var result = await _apiService.SendPutXmlAsync(baseUrl, userId, key, xmlBody);
+                await DisplayAlert("AADE PARADOSI Response", result, "OK");
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("AADE PARADOSI Error", ex.Message, "OK");
+            }
+        }
+
         private async void CallAadeApi(object sender, EventArgs e)
         {
             try
             {
-                LoadAadeSettings();
+                await LoadAadeSettings();
 
                 await DisplayAlert("Key", AAdePassword, "OK");
 
@@ -151,11 +183,11 @@ namespace test4sql
 
         private async void LoadAadeSettingsClicked(object sender, EventArgs e)
         {
-            LoadAadeSettings();
+            await LoadAadeSettings();
             await DisplayAlert("OK", "Φορτώθηκαν.", "OK");
         }
 
-        private async void LoadAadeSettings()
+        private async System.Threading.Tasks.Task LoadAadeSettings()
         {
             try
             {

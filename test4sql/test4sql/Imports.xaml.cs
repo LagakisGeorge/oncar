@@ -72,7 +72,7 @@ namespace test4sql
         {
             try
             {
-               LoadAadeSettings();
+               await LoadAadeSettings();
 
                 var baseUrl = (AadeUrlEntry.Text ?? string.Empty).Trim();
                 var mark = (AadeMarkEntry.Text ?? string.Empty).Trim();
@@ -1399,11 +1399,11 @@ namespace test4sql
 
         {
             int okk;
-               LoadAadeSettings();
+               await LoadAadeSettings();
             await DisplayAlert("OK", "Φορτώθηκαν.", "OK");
         }
 
-        private async  void LoadAadeSettings()
+        private async  System.Threading.Tasks.Task LoadAadeSettings()
         {
 
         
