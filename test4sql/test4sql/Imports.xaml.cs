@@ -68,42 +68,42 @@ namespace test4sql
 
 
         }
-        private async void CallAadeApi(object sender, EventArgs e)
-        {
-            try
-            {
-               await LoadAadeSettings();
+       // private async void CallAadeApi(object sender, EventArgs e)
+      //  {
+            //try
+            //{
+            //   await LoadAadeSettings();
 
-                var baseUrl = (AadeUrlEntry.Text ?? string.Empty).Trim();
-                var mark = (AadeMarkEntry.Text ?? string.Empty).Trim();
+            //    var baseUrl = (AadeUrlEntry.Text ?? string.Empty).Trim();
+            //    var mark = (AadeMarkEntry.Text ?? string.Empty).Trim();
 
-                if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(mark))
-                {
-                    await DisplayAlert("Error", "Συμπληρώστε URL και Mark.", "OK");
-                    return;
-                }
+            //    if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(mark))
+            //    {
+            //        await DisplayAlert("Error", "Συμπληρώστε URL και Mark.", "OK");
+            //        return;
+            //    }
 
-                var separator = baseUrl.Contains("?") ? "&" : "?";
-                var url = baseUrl + separator + "mark=" + Uri.EscapeDataString(mark);
-                //url = "https://mydataapidev.aade.gr/GetDeliveryNoteStatus?mark=400001978039538";  //'   ' "https://mydataapidev.aade.gr/";
+            //    var separator = baseUrl.Contains("?") ? "&" : "?";
+            //    var url = baseUrl + separator + "mark=" + Uri.EscapeDataString(mark);
+            //    //url = "https://mydataapidev.aade.gr/GetDeliveryNoteStatus?mark=400001978039538";  //'   ' "https://mydataapidev.aade.gr/";
 
-                var userId = AAdeUserID; // "glagakis22";
-                var key = AAdePassword; //      "534044b 048f4 023151f 37c2a44 282200";
+            //    var userId = AAdeUserID; // "glagakis22";
+            //    var key = AAdePassword; //      "534044b 048f4 023151f 37c2a44 282200";
 
 
-                var txml = " ";
-                //  "<InvoicesDoc xmlns=\"http://www.aade.gr/myDATA/invoice/v1.0\">" +
-                //   "<invoice>...</invoice>" +
-                //   "</InvoicesDoc>";       IsPassword="True"   na tokrei
+            //    var txml = " ";
+            //    //  "<InvoicesDoc xmlns=\"http://www.aade.gr/myDATA/invoice/v1.0\">" +
+            //    //   "<invoice>...</invoice>" +
+            //    //   "</InvoicesDoc>";       IsPassword="True" 
 
-                var result = await _apiService.SendInvoiceXmlAsync(url, userId, key, txml);
-                await DisplayAlert("AADE Response", result, "OK");
-            }
-            catch (Exception ex)
-            {
-                await DisplayAlert("AADE Error", ex.Message, "OK");
-            }
-        }
+            //    var result = await _apiService.SendInvoiceXmlAsync(url, userId, key, txml);
+            //    await DisplayAlert("AADE Response", result, "OK");
+            //}
+            //catch (Exception ex)
+            //{
+            //    await DisplayAlert("AADE Error", ex.Message, "OK");
+            //}
+      //  }
 
         async void CreateTables(object sender, EventArgs e)
         {

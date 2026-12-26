@@ -20,19 +20,28 @@ namespace test4sql
     {
         public string AAdeUserID;
         public string AAdePassword;
-        public string base_url2;
+        public string base_url2; // = "https://mydataapidev.aade.gr/";
+        public string Carrier_AFM;
 
-        private Entry AadeUrlEntryControl => this.FindByName<Entry>("AadeUrlEntry");
+       // private Entry AadeUrlEntryControl => this.FindByName<Entry>("AadeUrlEntry");
         private Entry AadeMarkEntryControl => this.FindByName<Entry>("AadeMarkEntry");
-        private Entry AadeUserIdEntryControl => this.FindByName<Entry>("AadeUserIdEntry");
-        private Entry AadeKeyEntryControl => this.FindByName<Entry>("AadeKeyEntry");
-        private Entry AadeVehicleNumberEntryControl => this.FindByName<Entry>("AadeVehicleNumberEntry");
+        //private Entry AadeUserIdEntryControl => this.FindByName<Entry>("AadeUserIdEntry");
+       // private Entry AadeKeyEntryControl => this.FindByName<Entry>("AadeKeyEntry");
+        //private Entry AadeVehicleNumberEntryControl => this.FindByName<Entry>("AadeVehicleNumberEntry");
 
         private readonly ApiService _apiService = new ApiService();
 
         public aadeform()
         {
             InitializeComponent();
+        }
+
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+            await LoadAadeSettings();
+            if (CarrierAFM != null) CarrierAFM.Text =Carrier_AFM;
+
         }
 
         private async void CallApiLogin(object sender, EventArgs e)
@@ -58,7 +67,7 @@ namespace test4sql
             {
                 await LoadAadeSettings();
 
-                var baseUrl = "https://mydataapidev.aade.gr/ConfirmDeliveryOutcome";
+                var baseUrl = base_url2 + "ConfirmDeliveryOutcome"; //https://mydataapidev.aade.gr/ConfirmDeliveryOutcome";
                 if (string.IsNullOrWhiteSpace(baseUrl))
                 {
                     await DisplayAlert("Error", "Συμπληρώστε URL.", "OK");
@@ -92,7 +101,7 @@ namespace test4sql
 
                 await DisplayAlert("Key", AAdePassword, "OK");
 
-                var baseUrl = (AadeUrlEntryControl?.Text ?? string.Empty).Trim();
+                var baseUrl = base_url2;// (AadeUrlEntryControl?.Text ?? string.Empty).Trim();
                 var mark = (AadeMarkEntryControl?.Text ?? string.Empty).Trim();
 
                 if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(mark))
@@ -102,7 +111,9 @@ namespace test4sql
                 }
 
                 var separator = baseUrl.Contains("?") ? "&" : "?";
-                var url = baseUrl + separator + "mark=" + Uri.EscapeDataString(mark);
+                var url = base_url2  + "GetDeliveryNoteStatus?" + "mark=" + Uri.EscapeDataString(mark);
+                // url = "https://mydataapidev.aade.gr/GetDeliveryNoteStatus?mark=400001978039538";  //'   ' "https://mydataapidev.aade.gr/";
+
                 var userId = AAdeUserID;
                 var key = AAdePassword;
 
@@ -164,26 +175,26 @@ namespace test4sql
 
         private async void SaveAadeSettingsClicked(object sender, EventArgs e)
         {
-            try
-            {
-                var settings = new AadeSettings
-                {
-                    Url = AadeUrlEntryControl?.Text ?? "",
-                    Mark = AadeMarkEntryControl?.Text ?? "",
-                    UserId = AadeUserIdEntryControl?.Text ?? ""
-                };
+            //try
+            //{
+            //    var settings = new AadeSettings
+            //    {
+            //        Url = AadeUrlEntryControl?.Text ?? "",
+            //        Mark = AadeMarkEntryControl?.Text ?? "",
+            //        UserId = AadeUserIdEntryControl?.Text ?? ""
+            //    };
 
-                var json = JsonConvert.SerializeObject(settings, Formatting.Indented);
-                File.WriteAllText(AadeSettingsFilePath, json);
+            //    var json = JsonConvert.SerializeObject(settings, Formatting.Indented);
+            //    File.WriteAllText(AadeSettingsFilePath, json);
 
-                await SecureStorage.SetAsync("AADE_SUBSCRIPTION_KEY", AadeKeyEntryControl?.Text ?? "");
+            //    await SecureStorage.SetAsync("AADE_SUBSCRIPTION_KEY", AadeKeyEntryControl?.Text ?? "");
 
-                await DisplayAlert("OK", "Αποθηκεύτηκαν.", "OK");
-            }
-            catch (Exception ex)
-            {
-                await DisplayAlert("Error", ex.Message, "OK");
-            }
+            //    await DisplayAlert("OK", "Αποθηκεύτηκαν.", "OK");
+            //}
+            //catch (Exception ex)
+            //{
+            //    await DisplayAlert("Error", ex.Message, "OK");
+            //}
         }
 
         private async void LoadAadeSettingsClicked(object sender, EventArgs e)
@@ -203,15 +214,17 @@ namespace test4sql
 
                     if (settings != null)
                     {
-                        if (AadeUrlEntryControl != null) AadeUrlEntryControl.Text = settings.Url;
-                        // if (AadeMarkEntryControl != null) AadeMarkEntryControl.Text = settings.Mark;
-                        if (AadeUserIdEntryControl != null) AadeUserIdEntryControl.Text = settings.UserId;
+                       // if (AadeUrlEntryControl != null) AadeUrlEntryControl.Text = settings.Url;
+                        base_url2 = settings.Url;
+                       // if (AadeMarkEntryControl != null) AadeMarkEntryControl.Text = settings.Mark;
+                        Carrier_AFM = settings.Mark;
+                        // if (AadeUserIdEntryControl != null) AadeUserIdEntryControl.Text = settings.UserId;
                         AAdeUserID = settings.UserId;
                     }
                 }
 
                 var key = await SecureStorage.GetAsync("AADE_SUBSCRIPTION_KEY");
-                if (AadeKeyEntryControl != null) AadeKeyEntryControl.Text = key ?? "";
+               // if (AadeKeyEntryControl != null) AadeKeyEntryControl.Text = key ?? "";
                 AAdePassword = key;// ?? "";
                 return;
             }

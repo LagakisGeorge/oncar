@@ -27,8 +27,8 @@
             Text="https://mydataapidev.aade.gr/myDATA/GetDeliveryNoteStatus" />
 
                     <Entry x:Name="AadeMarkEntry"
-            Placeholder="Mark"
-            Text="400001978039538" />
+            Placeholder="αφμ μεταφορεα"
+            Text="         " />
 
                     <Entry x:Name="AadeUserIdEntry"
             Placeholder="aade-user-id" />
@@ -49,7 +49,9 @@
 
 
          <Button x:Name="CALLAPI" Text="CALL API LOGIN" Clicked="CallApiLogin" BackgroundColor="Green" />
-                        <Button x:Name="CALLAADEAPI" Text="SEND AADE XML" Clicked="CallAadeApi" BackgroundColor="Green" />
+                      
+                
+           
 
 
 
