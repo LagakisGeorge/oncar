@@ -94,7 +94,7 @@ namespace test4sql
                 var txml = " ";
                 //  "<InvoicesDoc xmlns=\"http://www.aade.gr/myDATA/invoice/v1.0\">" +
                 //   "<invoice>...</invoice>" +
-                //   "</InvoicesDoc>";
+                //   "</InvoicesDoc>";       IsPassword="True"   na tokrei
 
                 var result = await _apiService.SendInvoiceXmlAsync(url, userId, key, txml);
                 await DisplayAlert("AADE Response", result, "OK");

@@ -97,10 +97,37 @@ namespace test4sql.Services
             if (putResult.StartsWith("502 -") || putResult.StartsWith("405 -") || putResult.StartsWith("404 -"))
             {
                 var postResult = await SendXmlAsync(HttpMethod.Post, url, userId, subscriptionKey, xmlBody).ConfigureAwait(false);
+
+                // If fallback succeeds, return ONLY the successful response
+                // so caller can parse XML without mixed payloads.
+                if (IsSuccessStatus(postResult))
+                {
+                    return postResult;
+                }
+
                 return "PUT failed => " + putResult + " | POST fallback => " + postResult;
             }
 
             return putResult;
+        }
+
+        private bool IsSuccessStatus(string result)
+        {
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                return false;
+            }
+
+            var idx = result.IndexOf(" - ", StringComparison.Ordinal);
+            var codeText = idx > -1 ? result.Substring(0, idx) : result;
+
+            int statusCode;
+            if (!int.TryParse(codeText, out statusCode))
+            {
+                return false;
+            }
+
+            return statusCode >= 200 && statusCode <= 299;
         }
 
         private async Task<string> SendXmlAsync(HttpMethod method, string url, string userId, string subscriptionKey, string xmlBody)
