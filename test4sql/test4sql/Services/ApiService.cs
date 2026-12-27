@@ -65,6 +65,34 @@ namespace test4sql.Services
             }
         }
 
+        public async Task<string> GetQrInfoAsync(string qrUrl, string userId, string subscriptionKey)
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+
+            using (var request = new HttpRequestMessage(HttpMethod.Get, qrUrl))
+            using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60)))
+            {
+                if (!string.IsNullOrWhiteSpace(userId))
+                {
+                    request.Headers.Add("aade-user-id", userId);
+                }
+
+                if (!string.IsNullOrWhiteSpace(subscriptionKey))
+                {
+                    request.Headers.Add("Ocp-Apim-Subscription-Key", subscriptionKey);
+                }
+
+                request.Headers.Accept.Clear();
+                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/xml"));
+                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                var response = await Client.SendAsync(request, cts.Token).ConfigureAwait(false);
+                var responseText = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+
+                return ((int)response.StatusCode) + " - " + responseText;
+            }
+        }
+
         public async Task<string> GetDeliveryNoteStatusAsync(string userId, string subscriptionKey, string mark)
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;

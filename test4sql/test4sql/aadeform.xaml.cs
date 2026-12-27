@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Newtonsoft.Json;
 using test4sql.Services;
@@ -86,6 +87,15 @@ namespace test4sql
 
                 var result = await _apiService.SendPutXmlAsync(baseUrl, userId, key, xmlBody);
                 await DisplayAlert("AADE PARADOSI Response", FormatAadeResponseFields(result), "OK");
+                if  (result != null && result.Contains("Mark"))
+                    {
+                    await DisplayAlert("AADE PARADOSI Response", "Η παράδοση επιβεβαιώθηκε επιτυχώς.", "OK");
+                }
+                else
+                {
+                    await DisplayAlert("AADE PARADOSI Response", "Η επιβεβαίωση της παράδοσης απέτυχε.", "OK");
+                }
+
             }
             catch (Exception ex)
             {
@@ -102,7 +112,7 @@ namespace test4sql
                 await DisplayAlert("Key", AAdePassword, "OK");
 
                 var baseUrl = base_url2;// (AadeUrlEntryControl?.Text ?? string.Empty).Trim();
-                var mark = (AadeMarkEntryControl?.Text ?? string.Empty).Trim();
+                var mark = await ResolveMarkFromInputAsync();
 
                 if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(mark))
                 {
@@ -126,6 +136,99 @@ namespace test4sql
             {
                 await DisplayAlert("AADE Error", ex.Message, "OK");
             }
+        }
+
+        private async System.Threading.Tasks.Task<string> ResolveMarkFromInputAsync()
+        {
+            var input = (AadeMarkEntryControl?.Text ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                return string.Empty;
+            }
+
+            if (!input.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            {
+                return input;
+            }
+
+            var qrInfoResult = await _apiService.GetQrInfoAsync(input, AAdeUserID, AAdePassword);
+            var parts = qrInfoResult.Split(new[] { " - " }, 2, StringSplitOptions.None);
+            var code = parts.Length > 0 ? parts[0] : "";
+            var body = parts.Length > 1 ? parts[1] : qrInfoResult;
+
+            if (code != "200")
+            {
+                await DisplayAlert("QRInfo", "Αποτυχία ανάγνωσης QR URL.\nStatus: " + code + "\n" + body, "OK");
+                return string.Empty;
+            }
+
+            var mark = ExtractMarkFromBody(body);
+            if (string.IsNullOrWhiteSpace(mark))
+            {
+                await DisplayAlert("QRInfo", "Δεν βρέθηκε mark στην απάντηση.", "OK");
+                return string.Empty;
+            }
+
+            if (AadeMarkEntryControl != null)
+            {
+                AadeMarkEntryControl.Text = mark;
+            }
+
+            return mark;
+        }
+
+        private string ExtractMarkFromBody(string body)
+        {
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                if (body.TrimStart().StartsWith("<"))
+                {
+                    var doc = XDocument.Parse(body);
+                    var node = doc.Descendants().FirstOrDefault(e => e.Name.LocalName.Equals("mark", StringComparison.OrdinalIgnoreCase));
+                    if (node != null && !string.IsNullOrWhiteSpace(node.Value))
+                    {
+                        return node.Value.Trim();
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            var xmlMatch = Regex.Match(body, "<mark>(.*?)</mark>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            if (xmlMatch.Success)
+            {
+                return xmlMatch.Groups[1].Value.Trim();
+            }
+
+            var jsonMatch = Regex.Match(body, "\"mark\"\\s*:\\s*\"([^\"]+)\"", RegexOptions.IgnoreCase);
+            if (jsonMatch.Success)
+            {
+                return jsonMatch.Groups[1].Value.Trim();
+            }
+
+            // HTML-like response case: readonly="" value="400001978609490"
+            var readonlyValueMatch = Regex.Match(body,
+                "readonly\\s*=\\s*\"\"\\s+value\\s*=\\s*\"(\\d{10,20})\"",
+                RegexOptions.IgnoreCase);
+            if (readonlyValueMatch.Success)
+            {
+                return readonlyValueMatch.Groups[1].Value.Trim();
+            }
+
+            // Generic fallback: first long numeric token that looks like MARK
+            var numericMarkMatch = Regex.Match(body, "(?<!\\d)(\\d{10,20})(?!\\d)");
+            if (numericMarkMatch.Success)
+            {
+                return numericMarkMatch.Groups[1].Value.Trim();
+            }
+
+            return string.Empty;
         }
 
         private async void ScanAadeMarkClicked(object sender, EventArgs e)
@@ -347,6 +450,18 @@ namespace test4sql
 
                 var result = await _apiService.SendPutXmlAsync(baseUrl, userId, key, xmlBody);
                 await DisplayAlert("AADE PARADOSI Response", FormatAadeResponseFields(result), "OK");
+
+                if (result != null && result.Contains("Mark"))
+                {
+                    await DisplayAlert("AADE PARADOSI Response", "Η εναρξη μεταφοράς επιβεβαιώθηκε επιτυχώς.", "OK");
+                }
+                else
+                {
+                    await DisplayAlert("AADE PARADOSI Response", "Η εναρξη μεταφοράς  απέτυχε.", "OK");
+                }
+
+
+
             }
             catch (Exception ex)
             {
