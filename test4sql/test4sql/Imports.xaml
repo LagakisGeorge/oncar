@@ -23,19 +23,43 @@
 
                 <StackLayout Padding="5" Spacing="6">
                     <Entry x:Name="AadeUrlEntry"
-            Placeholder="AADE URL"
-            Text="https://mydataapidev.aade.gr/myDATA/GetDeliveryNoteStatus" />
+                    Placeholder="AADE URL"
+                    Text="https://mydataapidev.aade.gr/myDATA/" />
 
                     <Entry x:Name="AadeMarkEntry"
             Placeholder="αφμ μεταφορεα"
             Text="         " />
 
-                    <Entry x:Name="AadeUserIdEntry"
-            Placeholder="aade-user-id" />
+                    <StackLayout Orientation="Horizontal" Spacing="8">
+                        <Button Text="AFM LOOKUP"
+            Clicked="LookupAfmClicked"
+            BackgroundColor="DarkGreen"
+            TextColor="White" />
+                    </StackLayout>
 
-                    <Entry x:Name="AadeKeyEntry"
+                    <Entry x:Name="AadeCompanyNameEntry"
+            Placeholder="Επωνυμία"
+            IsReadOnly="True" />
+
+                    <Entry x:Name="AadeAddressEntry"
+            Placeholder="Διεύθυνση"
+            IsReadOnly="True" />
+
+                    <StackLayout Orientation="Horizontal" Spacing="8">
+                        <Entry x:Name="AadeUserIdEntry"
+            Placeholder="aade-user-id"
+            HorizontalOptions="FillAndExpand" />
+                        <Button Text="Scan UserId"
+            Clicked="ScanAadeUserIdClicked" />
+                    </StackLayout>
+
+                    <StackLayout Orientation="Horizontal" Spacing="8">
+                        <Entry x:Name="AadeKeyEntry"
             Placeholder="Subscription Key"
-           />
+            HorizontalOptions="FillAndExpand" />
+                        <Button Text="Scan Key"
+            Clicked="ScanAadeKeyClicked" />
+                    </StackLayout>
 
                     <StackLayout Orientation="Horizontal" Spacing="10">
                         <Button Text="Save Settings" Clicked="SaveAadeSettingsClicked" />
@@ -49,6 +73,7 @@
 
 
          <Button x:Name="CALLAPI" Text="CALL API LOGIN" Clicked="CallApiLogin" BackgroundColor="Green" />
+         <Button x:Name="TESTMYDATA" Text="TEST MYDATA CONNECTION" Clicked="TestMyDataConnectionClicked" BackgroundColor="Green" />
                       
                 
            

@@ -1,20 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-using Xamarin.Forms;
-using Xamarin.Forms.Xaml;
+﻿using Microsoft.Data.SqlClient;
+using Mono.Data.Sqlite;
+using Newtonsoft.Json;
+using Org.Apache.Http.Authentication;
+using Plugin.Toast;
 //using PCLStorage;
 using SharpCifs.Smb;  // http://sharpcifsstd.dobes.jp/
-using System.IO;
-using Plugin.Toast;
-using System.Threading;
-using Microsoft.Data.SqlClient;
+using System;
+using System.Collections.Generic;
 using System.Data;
-using Xamarin.Essentials;
-using Mono.Data.Sqlite;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Xml.Linq;
 using test4sql.Services;
-using Newtonsoft.Json;
+using Xamarin.Essentials;
+using Xamarin.Forms;
+using Xamarin.Forms.Xaml;
 using ZXing;
 using ZXing.Mobile;
 using ZXing.Net.Mobile.Forms;
@@ -28,6 +30,9 @@ namespace test4sql
         public SqlConnection con;
         public string AAdeUserID;
         public string AAdePassword; 
+
+        private Entry AadeCompanyNameEntryControl => this.FindByName<Entry>("AadeCompanyNameEntry");
+        private Entry AadeAddressEntryControl => this.FindByName<Entry>("AadeAddressEntry");
 
         private readonly ApiService _apiService = new ApiService();
 
@@ -45,6 +50,156 @@ namespace test4sql
             catch (Exception ex)
             {
                 await DisplayAlert("API Error", ex.Message, "OK");
+            }
+        }
+
+        private async void LookupAfmClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                var afm = (AadeMarkEntry.Text ?? string.Empty).Trim();
+                if (string.IsNullOrWhiteSpace(afm))
+                {
+                    await DisplayAlert("Error", "Συμπληρώστε ΑΦΜ στο Mark.", "OK");
+                    return;
+                }
+
+                var user = "LAGAKIS23041960"; // (AadeUserIdEntry.Text ?? string.Empty).Trim();
+                var pass = "d389833921";// (AadeKeyEntry.Text ?? string.Empty).Trim();
+
+                if (string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(pass))
+                {
+                    await DisplayAlert("Error", "Συμπληρώστε UserId/Key για AFM lookup.", "OK");
+                    return;
+                }
+                var afmcalledby = "028783755";
+                var result = await _apiService.LookupAfmPublicAsync(afm, user, pass, afmcalledby);
+                var parts = result.Split(new[] { " - " }, 2, StringSplitOptions.None);
+                var code = parts.Length > 0 ? parts[0] : "";
+                var body = parts.Length > 1 ? parts[1] : result;
+
+                if (code != "200")
+                {
+                    await DisplayAlert("AFM Lookup", "Αποτυχία.\nStatus: " + code + "\n" + body, "OK");
+                    return;
+                }
+
+                FillAfmFieldsFromSoap(body);
+                await DisplayAlert("AFM Lookup", "ΟΚ", "OK");
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("AFM Lookup Error", ex.Message, "OK");
+            }
+        }
+
+        private void FillAfmFieldsFromSoap(string soapXml)
+        {
+            var doc = XDocument.Parse(soapXml);
+
+            var companyName = FindFirstByLocalNameContains(doc,
+                "onomasia", "onomasia", "onomasia", "onomasia");
+
+            AadeCompanyNameEntry.Text=companyName ?? string.Empty;  
+
+            var street = FindFirstByLocalNameContains(doc, "odos", "street");
+            AadeAddressEntry.Text=street ?? string.Empty;    
+            var number = FindFirstByLocalNameContains(doc, "arithmos", "number");
+            var city = FindFirstByLocalNameContains(doc, "poli", "city");
+            var zip = FindFirstByLocalNameContains(doc, "tk", "zip", "postal");
+
+            var address = BuildAddress(street, number, city, zip);
+            if (string.IsNullOrWhiteSpace(address))
+            {
+                address = FindFirstByLocalNameContains(doc, "address", "dieyth", "diefth");
+            }
+
+            if (AadeCompanyNameEntryControl != null) AadeCompanyNameEntryControl.Text = companyName ?? string.Empty;
+            if (AadeAddressEntryControl != null) AadeAddressEntryControl.Text = address ?? string.Empty;
+        }
+
+        private string FindFirstByLocalNameContains(XDocument doc, params string[] probes)
+        {
+            var probesNormalized = probes.Select(p => p.ToLowerInvariant()).ToList();
+
+            var node = doc.Descendants()
+                .FirstOrDefault(e => probesNormalized.Any(p => e.Name.LocalName.ToLowerInvariant().Contains(p))
+                                     && !string.IsNullOrWhiteSpace(e.Value));
+
+            return node?.Value?.Trim();
+        }
+
+        private string BuildAddress(string street, string number, string city, string zip)
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(street)) parts.Add(street.Trim());
+            if (!string.IsNullOrWhiteSpace(number)) parts.Add(number.Trim());
+            if (!string.IsNullOrWhiteSpace(zip)) parts.Add(zip.Trim());
+            if (!string.IsNullOrWhiteSpace(city)) parts.Add(city.Trim());
+            return string.Join(" ", parts);
+        }
+
+        private async void TestMyDataConnectionClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                await LoadAadeSettings();
+
+                var markInput = await DisplayPromptAsync(
+                    "myDATA TEST",
+                    "Δώσε Mark:",
+                    "OK",
+                    "Cancel",
+                    initialValue: AadeMarkEntry.Text ?? string.Empty,
+                    keyboard: Keyboard.Text);
+
+                if (markInput == null)
+                {
+                    return;
+                }
+
+                var mark = markInput.Trim();
+                if (string.IsNullOrWhiteSpace(mark))
+                {
+                    await DisplayAlert("Error", "Συμπληρώστε Mark για test.", "OK");
+                    return;
+                }
+
+                AadeMarkEntry.Text = mark;
+
+                var userId = AAdeUserID;
+                var key = AAdePassword;
+
+                if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(key))
+                {
+                    await DisplayAlert("Error", "Λείπουν aade-user-id ή subscription key.", "OK");
+                    return;
+                }
+//                Ερμηνεία αποτελέσματος:
+//•	200 → συνδέθηκες σωστά(auth +endpoint OK)
+//•	401 → λάθος / μη έγκυρο token/ key
+//•	403 → δεν έχεις δικαίωμα για το endpoint ή mismatch userId / key
+//•	404 → λάθος URL
+//•	502 → gateway / dev περιβάλλον πρόβλημα
+
+                var result = await _apiService.GetDeliveryNoteStatusAsync(userId, key, mark);
+
+                var parts = result.Split(new[] { " - " }, 2, StringSplitOptions.None);
+                var code = parts.Length > 0 ? parts[0] : "";
+                var body = parts.Length > 1 ? parts[1] : result;
+
+                if (code == "200")
+                {
+                    await DisplayAlert("myDATA TEST", "Σύνδεση OK (200).\n" + body, "OK");
+                }
+                else
+                {
+                    await DisplayAlert("myDATA TEST", "Αποτυχία σύνδεσης.\nStatus: " + code + "\n" + body, "OK");
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("myDATA TEST Error", ex.Message, "OK");
             }
         }
 
@@ -1331,6 +1486,21 @@ namespace test4sql
 
         private async void ScanAadeMarkClicked(object sender, EventArgs e)
         {
+            await ScanQrToEntryAsync(AadeMarkEntry);
+        }
+
+        private async void ScanAadeUserIdClicked(object sender, EventArgs e)
+        {
+            await ScanQrToEntryAsync(AadeUserIdEntry);
+        }
+
+        private async void ScanAadeKeyClicked(object sender, EventArgs e)
+        {
+            await ScanQrToEntryAsync(AadeKeyEntry);
+        }
+
+        private async System.Threading.Tasks.Task ScanQrToEntryAsync(Entry targetEntry)
+        {
             var scanPage = new ZXingScannerPage(new MobileBarcodeScanningOptions
             {
                 AutoRotate = true,
@@ -1351,7 +1521,10 @@ namespace test4sql
 
                 Device.BeginInvokeOnMainThread(async () =>
                 {
-                    AadeMarkEntry.Text = result?.Text ?? string.Empty;
+                    if (targetEntry != null)
+                    {
+                        targetEntry.Text = result?.Text ?? string.Empty;
+                    }
                     await Navigation.PopModalAsync();
                 });
             };
